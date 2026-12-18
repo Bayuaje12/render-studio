@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Render Studio | Render Remotion di GitHub Actions milikmu</title>
+  <meta name="description" content="Render project Remotion menjadi MP4 memakai GitHub Actions di repositori GitHub milikmu sendiri. Unggah ZIP project, pilih resolusi, unduh hasilnya.">
+  <meta name="theme-color" content="#F2EFE8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='38' height='38' rx='6' fill='%2316150F'/%3E%3Cpath d='M14 11v18l15-9z' fill='%23F2EFE8'/%3E%3Ccircle cx='32' cy='8' r='4.5' fill='%23FF6A45' stroke='%2316150F' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/bricolage-normal-200_800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-sans-normal-400_700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="gate">
+  <a class="skip-link" href="#konten">Langsung ke konten</a>
+
+  <header class="topbar wrap">
+    <a class="brand" href="./" aria-label="Render Studio, muat ulang halaman">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="6" fill="#16150F"/>
+          <path d="M14 11v18l15-9z" fill="#F2EFE8"/>
+          <circle cx="32" cy="8" r="4.5" fill="#FF6A45" stroke="#16150F" stroke-width="2"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-name">Render Studio</span>
+        <span class="brand-sub">Meja render Remotion bertenaga GitHub Actions milikmu.</span>
+      </span>
+    </a>
+    <div class="top-actions" id="topActions" hidden>
+      <button type="button" class="account-btn" id="btnSetelan" aria-haspopup="dialog">
+        <img id="avatarImg" class="account-avatar" alt="" width="28" height="28">
+        <span class="account-login mono" id="accountLogin">@login</span>
+        <span class="account-label">Setelan</span>
+      </button>
+      <button type="button" class="btn-quiet" id="btnKeluar">Keluar</button>
+    </div>
+  </header>
+
+  <div class="strip-wrap" id="stripWrap" hidden>
+    <div class="strip wrap" aria-label="Ringkasan sesi">
+      <div class="strip-item"><span class="strip-k">Akun</span><span class="strip-v mono" id="stripAkun">...</span></div>
+      <div class="strip-item"><span class="strip-k">Repo mesin</span><a class="strip-v strip-link mono" id="stripRepo" target="_blank" rel="noopener">menyiapkan...</a></div>
+      <div class="strip-item"><span class="strip-k">Cabang job</span><span class="strip-v mono" id="stripCabang">...</span></div>
+      <div class="strip-item"><span class="strip-k">Sesi</span><span class="strip-v mono">token di localStorage</span></div>
+    </div>
+  </div>
+
+  <section class="gate wrap" id="gate" aria-labelledby="gateTitle">
+    <div class="gate-copy reveal" style="--d:0ms">
+      <p class="eyebrow">Akses / 01</p>
+      <h1 id="gateTitle">Render video Remotion di mesin GitHub <span class="hl">kamu sendiri.</span></h1>
+      <p class="lead">Situs ini hanya alat kendali. Project, workflow, dan hasil MP4 tersimpan di repositori GitHub milikmu, dan proses render berjalan di GitHub Actions akunmu.</p>
+      <ol class="gate-steps">
+        <li>
+          <span class="step-n mono">01</span>
+          <div><strong>Buat token GitHub.</strong><span>Pakai token classic dengan scope <code>repo</code> dan <code>workflow</code>, atau token fine-grained dengan izin yang dijelaskan di kartu sebelah.</span></div>
+        </li>
+        <li>
+          <span class="step-n mono">02</span>
+          <div><strong>Tempel token di sini.</strong><span>Token diperiksa ke <code>api.github.com</code> lalu disimpan di localStorage browser ini. Tidak ada server perantara.</span></div>
+        </li>
+        <li>
+          <span class="step-n mono">03</span>
+          <div><strong>Unggah ZIP project, pilih resolusi.</strong><span>Situs membuat branch job berisi project dan mesin render, lalu menjalankan workflow di repo mesin milikmu.</span></div>
+        </li>
+      </ol>
+      <p class="dev-credit">Dibangun oleh <strong>Bayu</strong> <span class="mono">/ BY BAYU</span></p>
+    </div>
+
+    <div class="gate-card reveal" style="--d:80ms">
+      <div class="card-head">
+        <p class="eyebrow">Hubungkan GitHub</p>
+        <span class="card-mark mono">PAT / 01</span>
+      </div>
+      <h2 class="card-title">Masukkan personal access token.</h2>
+      <form id="formConnect" novalidate>
+        <label class="field-label" for="inputToken">Personal Access Token (PAT)</label>
+        <div class="token-row">
+          <input class="input mono" id="inputToken" name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_... atau ghp_...">
+          <button type="button" class="btn-token-toggle" id="btnToggleToken" aria-label="Tampilkan token" aria-pressed="false">Lihat</button>
+        </div>
+        <p class="field-help">Dibutuhkan untuk membaca akun, menyiapkan repo mesin, dan menjalankan workflow.</p>
+        <div class="gate-links">
+          <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&amp;description=Render%20Studio" target="_blank" rel="noopener">Buat token classic <span aria-hidden="true">&#8599;</span></a>
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Buat token fine-grained <span aria-hidden="true">&#8599;</span></a>
+        </div>
+        <details class="scope-details">
+          <summary>Izin apa yang dibutuhkan?</summary>
+          <ul>
+            <li><strong>Classic:</strong> scope <code>repo</code> dan <code>workflow</code>.</li>
+            <li><strong>Fine-grained:</strong> beri akses ke repositori mesin (atau semua repo). Izinkan <em>Contents</em>, <em>Actions</em>, dan <em>Workflows</em> read/write, plus <em>Metadata</em> read. Tambahkan <em>Administration</em> read/write kalau ingin situs membuat repo privat baru otomatis.</li>
+            <li>Kalau tidak memberi izin Administration, buat repo kosong bernama <code>render-engine</code> dulu, lalu sambungkan.</li>
+            <li>Token hanya dikirim ke <code>api.github.com</code> dan disimpan di localStorage browser ini.</li>
+          </ul>
+        </details>
+        <p class="form-error" id="gateError" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" id="btnConnect"><span class="btn-dot" aria-hidden="true"></span><span id="btnConnectText">Hubungkan GitHub</span></button>
+      </form>
+    </div>
+
+    <div class="home-preview reveal" style="--d:140ms" aria-labelledby="judulPreview">
+      <div class="preview-frame">
+        <video id="previewVideo" autoplay muted loop playsinline preload="metadata" poster="assets/preview-poster.jpg" aria-label="Pratinjau alur Render Studio">
+          <source src="assets/preview.mp4" type="video/mp4">
+        </video>
+        <span class="preview-badge mono">PRATINJAU / 00:08</span>
+      </div>
+      <div class="preview-copy">
+        <p class="eyebrow">Pratinjau / 02</p>
+        <h2 id="judulPreview">Satu ZIP masuk, MP4 keluar.</h2>
+        <p class="preview-lead">Lihat alur singkatnya: sambungkan GitHub, unggah project, pilih resolusi, lalu pantau progres sampai video siap diunduh.</p>
+        <ul class="preview-list">
+          <li><span class="mono">01</span> Token dipakai di browser kamu, bukan di server kami.</li>
+          <li><span class="mono">02</span> Render berjalan di GitHub Actions akunmu sendiri.</li>
+          <li><span class="mono">03</span> Hasil MP4 tersimpan di cabang job dan bisa diunduh.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap" id="workspace" hidden>
+    <div class="desk">
+      <section class="sheet reveal" style="--d:0ms" aria-labelledby="judulRender">
+        <div class="sheet-head">
+          <div>
+            <p class="eyebrow">01 / Render baru</p>
+            <h1 id="judulRender" tabindex="-1">Siapkan satu film.</h1>
+          </div>
+          <span class="sheet-tag mono">ZIP / Remotion</span>
+        </div>
+
+        <form id="formRender" novalidate>
+          <div class="field">
+            <div class="field-top"><span class="field-label" id="labelZip">Project ZIP</span><span class="field-req mono">wajib</span></div>
+            <input type="file" id="inputZip" class="visually-hidden" accept=".zip,application/zip,application/x-zip-compressed">
+            <div class="drop" id="dropZone" data-empty="true" aria-labelledby="labelZip">
+              <div class="drop-empty" id="dropEmpty">
+                <svg class="drop-icon" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                  <rect x="5" y="9" width="38" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M5 17h38M5 31h38M14 9v8M34 9v8M14 31v8M34 31v8" stroke="currentColor" stroke-width="2"/>
+                  <path d="M20 21.5v7l6.5-3.5z" fill="#C9330F"/>
+                </svg>
+                <p class="drop-title">Tarik file ZIP ke sini</p>
+                <p class="drop-note">atau pilih dari perangkat. Maksimal 50 MB.</p>
+                <button type="button" class="btn btn-outline" id="btnPilihZip">Pilih file ZIP</button>
+              </div>
+              <div class="filecard" id="zipCard" hidden>
+                <span class="fileicon mono" aria-hidden="true">ZIP</span>
+                <div class="filemeta">
+                  <span class="filename" id="zipName"></span>
+                  <span class="filesize mono" id="zipSize"></span>
+                </div>
+                <div class="fileactions">
+                  <button type="button" class="linkbtn" id="btnGantiZip">Ganti</button>
+                  <button type="button" class="linkbtn" id="btnHapusZip">Hapus</button>
+                </div>
+              </div>
+            </div>
+            <p class="field-help">Isinya project Remotion: <code>package.json</code>, <code>src/index.ts(x)</code> yang memanggil <code>registerRoot()</code>, dan folder <code>public/</code> bila ada.</p>
+            <p class="field-error" id="zipError" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="field-top"><span class="field-label">Audio <span class="field-opt">opsional</span></span></div>
+            <input type="file" id="inputAudio" class="visually-hidden" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac,.opus">
+            <div class="audio-line" id="audioEmpty">
+              <button type="button" class="btn btn-outline btn-small" id="btnPilihAudio">Tambah audio</button>
+              <span class="field-help">Kosongkan untuk memakai audio bawaan ZIP (<code>audio/out/mix.wav</code>, <code>voice/voice.wav</code>, atau <code>voice/voice.mp3</code>).</span>
+            </div>
+            <div class="filecard filecard-audio" id="audioCard" hidden>
+              <span class="fileicon mono" aria-hidden="true">AUD</span>
+              <div class="filemeta">
+                <span class="filename" id="audioName"></span>
+                <span class="filesize mono" id="audioSize"></span>
+              </div>
+              <div class="fileactions">
+                <button type="button" class="linkbtn" id="btnGantiAudio">Ganti</button>
+                <button type="button" class="linkbtn" id="btnHapusAudio">Hapus</button>
+              </div>
+            </div>
+            <p class="field-error" id="audioError" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="field res-field">
+            <legend class="field-label">Resolusi</legend>
+            <div class="seg">
+              <label class="seg-opt">
+                <input type="radio" name="res" value="540">
+                <span class="seg-body"><span class="seg-num">540<small>p</small></span><span class="seg-note">Hemat</span></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="res" value="720">
+                <span class="seg-body"><span class="seg-num">720<small>p</small></span><span class="seg-note">Ringan</span></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="res" value="1080" checked>
+                <span class="seg-body"><span class="seg-num">1080<small>p</small></span><span class="seg-note">Standar</span></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="res" value="1440">
+                <span class="seg-body"><span class="seg-num">1440<small>p</small></span><span class="seg-note">Tajam</span></span>
+              </label>
+            </div>
+            <p class="field-help">Sisi terpendek video diskalakan ke angka ini, rasio tetap. Pilih lebih kecil kalau project berat atau ingin render lebih cepat.</p>
+          </fieldset>
+
+          <p class="form-error" id="renderError" role="alert" hidden></p>
+          <div class="submit-row">
+            <button type="submit" class="btn btn-primary btn-start" id="btnRender" disabled><span class="btn-dot" aria-hidden="true"></span><span id="btnRenderText">Mulai render</span></button>
+            <p class="submit-note" id="submitNote">Pilih file ZIP dulu untuk mengaktifkan tombol.</p>
+          </div>
+        </form>
+      </section>
+
+      <section class="monitor reveal" style="--d:60ms" id="monitor" data-state="idle" aria-labelledby="judulMonitor">
+        <div class="monitor-top">
+          <p class="eyebrow eyebrow-dark" id="judulMonitor">02 / Monitor</p>
+          <span class="state-pill" id="statePill" data-state="idle"><span class="pill-dot" aria-hidden="true"></span><span id="stateLabel">Siaga</span></span>
+        </div>
+
+        <div class="monitor-screen" id="monitorScreen">
+          <div class="panel panel-idle" id="panelIdle">
+            <div class="slate">
+              <div class="slate-row mono"><span>Belum ada render</span><span>16:9</span></div>
+              <div class="slate-frame" aria-hidden="true">
+                <span class="slate-cross"></span><span class="slate-cross"></span><span class="slate-cross"></span><span class="slate-cross"></span>
+              </div>
+              <p class="slate-tc mono" aria-hidden="true">00:00:00:00</p>
+              <p class="slate-note">Pilih ZIP lalu mulai render. Progres, pratinjau, dan tautan unduhan muncul di layar ini.</p>
+            </div>
+          </div>
+
+          <div class="panel panel-active" id="panelActive" hidden>
+            <div class="active-head">
+              <p class="active-file mono" id="activeFile"></p>
+              <p class="active-stage" id="activeStage" aria-live="polite">Menyiapkan</p>
+            </div>
+            <div class="active-meter">
+              <p class="active-pct" id="activePct" aria-hidden="true">0<span>%</span></p>
+              <div class="meter" role="progressbar" aria-label="Progres render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterBar"><span class="meter-fill" id="meterFill"></span></div>
+            </div>
+            <dl class="active-facts">
+              <div><dt>Target</dt><dd id="activeTarget">1080p</dd></div>
+              <div><dt>Frame</dt><dd id="activeFrames">0 / 0</dd></div>
+              <div><dt>Durasi jalan</dt><dd id="activeElapsed">00:00</dd></div>
+              <div><dt>Sisa</dt><dd id="activeEta">menghitung</dd></div>
+            </dl>
+            <div class="active-actions">
+              <button type="button" class="btn btn-dark-ghost" id="btnCancel" hidden>Batalkan render</button>
+              <span class="active-hint" id="activeHint">Workflow dijalankan di GitHub Actions.</span>
+            </div>
+          </div>
+
+          <div class="panel panel-done" id="panelDone" hidden>
+            <div class="video-holder">
+              <video id="videoHasil" controls playsinline preload="metadata"></video>
+              <div class="video-veil" id="videoVeil"><span class="spinner" aria-hidden="true"></span><span id="videoVeilText">Menyiapkan video...</span></div>
+            </div>
+            <div class="done-head">
+              <p class="done-title" id="doneTitle">Render selesai.</p>
+              <p class="done-sub mono" id="doneSub"></p>
+            </div>
+            <dl class="result-grid" id="resultGrid"></dl>
+            <p class="result-warn" id="resultWarn" role="status" hidden></p>
+            <div class="result-actions">
+              <button type="button" class="btn btn-signal" id="btnUnduh"><span class="btn-dot-dark" aria-hidden="true"></span><span id="btnUnduhText">Unduh MP4</span></button>
+              <a class="btn-link-light" id="resultLogLink" target="_blank" rel="noopener" hidden>Buka log workflow <span aria-hidden="true">&#8599;</span></a>
+            </div>
+          </div>
+
+          <div class="panel panel-fail" id="panelFail" hidden>
+            <p class="fail-tag mono" id="failTag">GAGAL</p>
+            <h3 class="fail-title" id="failTitle">Render tidak selesai.</h3>
+            <p class="fail-msg" id="failMsg"></p>
+            <details class="fail-detail" id="failDetail" hidden><summary>Detail teknis</summary><pre id="failDetailText"></pre></details>
+            <div class="fail-actions">
+              <button type="button" class="btn btn-dark-ghost" id="btnResetMonitor">Bersihkan layar</button>
+              <a class="btn-link-light" id="failLogLink" target="_blank" rel="noopener" hidden>Buka log workflow <span aria-hidden="true">&#8599;</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="monitor-foot">
+          <span class="monitor-note" id="monitorNote">Siaga, belum ada job berjalan.</span>
+          <a class="monitor-log" id="monitorLogLink" target="_blank" rel="noopener" hidden>Lihat di GitHub <span aria-hidden="true">&#8599;</span></a>
+        </div>
+      </section>
+    </div>
+
+    <section class="history reveal" style="--d:120ms" aria-labelledby="judulRiwayat">
+      <div class="history-head">
+        <div>
+          <p class="eyebrow">03 / Riwayat</p>
+          <h2 id="judulRiwayat">Ledger render</h2>
+        </div>
+        <div class="history-tools">
+          <span class="history-count mono" id="historyCount"></span>
+          <button type="button" class="btn btn-outline btn-small" id="btnRefreshHistory">Muat ulang</button>
+        </div>
+      </div>
+      <div class="ledger" id="historyList"></div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>Dibangun <strong class="credit">BY BAYU</strong>. Render Studio menjalankan render di GitHub Actions milikmu, tanpa server perantara.</p>
+    <p class="mono foot-mono">Data lokal: token, nama repo, cache riwayat.</p>
+  </footer>
+
+  <dialog id="dlgSetelan" class="dialog" aria-labelledby="judulSetelan">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Setelan</p>
+          <h2 id="judulSetelan">Repo mesin dan sesi.</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btnTutupSetelan" aria-label="Tutup setelan">&#215;</button>
+      </div>
+
+      <form id="formSetelan" novalidate>
+        <label class="field-label" for="inputRepo">Nama repositori mesin</label>
+        <div class="repo-input-row">
+          <span class="repo-owner mono" id="repoOwner">@login/</span>
+          <input class="input mono" id="inputRepo" name="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="render-engine">
+        </div>
+        <p class="field-help">Dibuat otomatis sebagai repo privat kalau belum ada. Nama hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.</p>
+        <p class="form-error" id="repoError" role="alert" hidden></p>
+        <p class="form-ok" id="repoOk" role="status" hidden></p>
+        <div class="dialog-actions">
+          <button type="submit" class="btn btn-primary btn-small" id="btnSimpanRepo">Simpan nama repo</button>
+        </div>
+      </form>
+
+      <div class="dialog-links">
+        <a class="btn btn-outline btn-small" id="linkRepo" target="_blank" rel="noopener" href="https://github.com">Buka repo <span aria-hidden="true">&#8599;</span></a>
+        <a class="btn btn-outline btn-small" id="linkActions" target="_blank" rel="noopener" href="https://github.com">Tab Actions <span aria-hidden="true">&#8599;</span></a>
+        <a class="btn btn-outline btn-small" href="engine/workflow.yml" download="render.yml">Unduh workflow.yml</a>
+      </div>
+      <p class="dialog-note">Unduh <code>workflow.yml</code> hanya perlu kalau token tidak punya izin Workflows. Pasang manual di <code>.github/workflows/render.yml</code> pada branch utama repo mesin.</p>
+
+      <div class="dialog-token">
+        <h3>Token dan sesi</h3>
+        <p class="dialog-note">Token disimpan di localStorage browser ini dan hanya dikirim ke <code>api.github.com</code>. Ganti token akan menghapus token dan cache riwayat dari perangkat ini.</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-danger-ghost btn-small" id="btnGantiToken">Ganti token</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="visually-hidden" id="srAnnounce" aria-live="polite"></div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
