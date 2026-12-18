@@ -26,6 +26,8 @@ Folder `engine/` wajib ikut dipublikasikan. Situs mengambil isinya lewat alamat 
 2. Di repository, buka **Settings → Pages**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu simpan.
 3. Buka alamat `https://<nama-akun>.github.io/<nama-repo>/`.
 
+Situs ini sudah dipublikasikan di `https://bayuaje12.github.io/render-studio/` dari branch `main` repo `Bayuaje12/render-studio`. File `.nojekyll` disertakan agar GitHub Pages tidak memproses file dengan Jekyll.
+
 Situs ini murni statis. Tidak perlu server Node, environment variable, atau build step.
 
 ### Deploy ke Vercel
